@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrafficBB — Wuh de road like right now?</title>
+<meta name="description" content="Barbados' live traffic, in real Bajan voice. Check wuh de road like before yuh lef'.">
+<meta property="og:title" content="TrafficBB — Wuh de road like right now?">
+<meta property="og:description" content="Barbados' live traffic, in real Bajan voice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  :root{--cobalt:#1E5BD6;--cobalt-dk:#0c1838;--coral:#FF5A4D;--coral-dk:#c43528;--sun:#FFC23C;--paper:#FBF6EC;--ink:#10221F;--green:#1FA85C;--line:rgba(16,34,31,.13)}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:'Fraunces',Georgia,serif;background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden}
+  .disp{font-family:'Archivo Black',sans-serif;text-transform:uppercase;line-height:.94;letter-spacing:-.5px}
+  header{background:var(--cobalt-dk);color:var(--paper);display:flex;align-items:center;gap:12px;padding:13px 18px;position:sticky;top:0;z-index:30}
+  .mark{width:34px;height:34px;flex:none}
+  .wordmark{font-family:'Archivo Black',sans-serif;font-size:18px;letter-spacing:-.5px}
+  .wordmark .bb{color:var(--sun)}
+  .hero{background:var(--cobalt);color:var(--ink);padding:26px 18px 30px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:var(--sun);opacity:.28}
+  .eyebrow{font-style:italic;font-size:14px;opacity:.85;margin-bottom:8px;position:relative}
+  .hero h1{font-size:38px;max-width:12ch;position:relative}
+  .hero h1 .pop{color:var(--sun);-webkit-text-stroke:1px var(--ink)}
+  .search{margin-top:20px;position:relative;z-index:5}
+  .field{background:var(--paper);border-radius:14px;padding:8px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 6px 0 rgba(0,0,0,.16);margin-bottom:9px;position:relative}
+  .field .lab{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:10px;letter-spacing:1px;color:var(--cobalt);width:44px;flex:none}
+  .field input{flex:1;border:none;background:transparent;font-family:'Fraunces',serif;font-size:16px;font-weight:500;color:var(--ink);padding:13px 0;outline:none}
+  .field input::placeholder{color:#9aa39f;font-style:italic;font-weight:400}
+  .ac{position:absolute;top:100%;left:0;right:0;margin-top:6px;background:var(--paper);border-radius:14px;box-shadow:0 12px 26px rgba(0,0,0,.22);overflow:hidden;z-index:20;display:none}
+  .ac.show{display:block}
+  .ac .opt{padding:12px 14px;display:flex;gap:11px;align-items:center;border-bottom:1px solid rgba(16,34,31,.08);font-size:15px;cursor:pointer}
+  .ac .opt:last-child{border-bottom:none}
+  .ac .opt:active,.ac .opt:hover{background:rgba(30,91,214,.07)}
+  .ac .opt svg{width:17px;height:17px;flex:none;color:var(--cobalt)}
+  .ac .opt b{font-weight:500}.ac .opt span{color:#8b938f;font-size:12.5px;font-style:italic;display:block}
+  .go{width:100%;background:var(--coral);color:var(--paper);border:none;font-family:'Archivo Black',sans-serif;text-transform:uppercase;letter-spacing:1px;font-size:18px;padding:17px;border-radius:14px;cursor:pointer;box-shadow:0 6px 0 var(--coral-dk);transition:transform .1s,box-shadow .1s}
+  .go:active{transform:translateY(4px);box-shadow:0 2px 0 var(--coral-dk)}
+  .go:disabled{opacity:.6}
+  .result{padding:18px;display:none}
+  .result.show{display:block}
+  .verdict{border-radius:18px;padding:24px 22px;color:var(--paper);position:relative;overflow:hidden;background:var(--coral)}
+  .verdict.flow{background:var(--green)}.verdict.light{background:var(--cobalt)}.verdict.slow{background:var(--sun);color:var(--ink)}.verdict.jam{background:var(--coral)}
+  .signal{position:absolute;top:18px;right:18px;display:flex;flex-direction:column;gap:5px;background:rgba(0,0,0,.20);padding:7px;border-radius:30px}
+  .signal i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.25)}
+  .signal i.on{background:var(--sun)}
+  .v-route{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:11px;letter-spacing:.8px;opacity:.85;max-width:24ch;line-height:1.25}
+  .v-time{font-size:60px;margin:10px 0 2px}.v-time span{font-size:22px}
+  .v-vs{font-style:italic;font-size:15px;opacity:.92}
+  .quip{margin-top:16px;font-size:19px;line-height:1.32;font-weight:500;border-top:2px solid rgba(255,255,255,.5);padding-top:14px}
+  .verdict.slow .quip{border-top-color:rgba(0,0,0,.3)}
+  .share-btn{margin-top:18px;width:100%;background:rgba(255,255,255,.16);color:inherit;border:2px solid currentColor;font-family:'Archivo Black',sans-serif;text-transform:uppercase;letter-spacing:.5px;font-size:14px;padding:14px;border-radius:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px}
+  .share-btn svg{width:18px;height:18px}
+  .waze{padding:4px 18px 8px;display:none}.waze.show{display:block}
+  .waze-card{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.08)}
+  .waze-head{padding:15px 16px;display:flex;align-items:center;gap:11px}
+  .waze-head .wz{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:13px}
+  .waze-head .sub{font-style:italic;font-size:12.5px;color:#5a6360;display:block;margin-top:2px}
+  .waze-head .badge{margin-left:auto;background:#33CCFF;color:#0c1838;font-family:'Archivo Black',sans-serif;font-size:10px;padding:5px 10px;border-radius:7px;text-transform:uppercase}
+  .waze-frame{width:100%;height:260px;background:#e8edf2}
+  .waze-frame iframe{width:100%;height:100%;border:0;display:block}
+  .waze-cta{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:13px;color:#0c1838;border-top:1px solid var(--line);text-decoration:none}
+  .waze-cta svg{width:16px;height:16px}
+  .roundup{padding:8px 18px 40px}
+  .roundup h2{font-size:25px;margin-bottom:2px}
+  .roundup .sub{font-style:italic;color:#5a6360;margin-bottom:8px;font-size:15px}
+  .row{display:flex;align-items:center;gap:14px;padding:15px 2px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .pip{width:13px;height:13px;border-radius:50%;flex:none}
+  .pip.flow{background:var(--green)}.pip.light{background:var(--cobalt)}.pip.slow{background:var(--sun)}.pip.jam{background:var(--coral)}
+  .rname{font-family:'Archivo Black',sans-serif;text-transform:uppercase;font-size:14px;line-height:1}
+  .rstate{font-style:italic;font-size:14px;color:#5a6360;margin-top:4px}
+  .rtime{margin-left:auto;text-align:right;font-family:'Archivo Black',sans-serif}
+  .rtime b{font-size:17px;display:block}.rtime span{font-size:9px;letter-spacing:1px;color:#8b938f}
+  footer{background:var(--cobalt-dk);color:var(--paper);text-align:center;padding:22px 18px 34px;font-style:italic;font-size:13px}
+  .err{color:var(--coral-dk);font-style:italic;padding:14px 0;font-size:14px}
+  .loading{text-align:center;padding:20px;font-style:italic;opacity:.7}
+  canvas{display:none}
+  @media(min-width:560px){.hero h1{font-size:48px}.v-time{font-size:72px}}
+</style>
+</head>
+<body>
+<header>
+  <svg class="mark" viewBox="0 0 40 40" fill="none"><rect x="2" y="2" width="36" height="36" rx="10" fill="var(--cobalt)"/><path d="M9 31 Q9 20 20 20 Q31 20 31 9" stroke="var(--paper)" stroke-width="3.5" stroke-linecap="round"/><circle cx="9" cy="31" r="4" fill="var(--coral)"/><circle cx="31" cy="9" r="4" fill="var(--sun)"/></svg>
+  <span class="wordmark">Traffic<span class="bb">BB</span></span>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">Live island traffic, ACTIVE — fresh every minute</div>
+  <h1 class="disp">Wuh de road like <span class="pop">right now?</span></h1>
+  <div class="search">
+    <div class="field"><span class="lab">From</span>
+      <input id="from" placeholder="Where yuh leavin' from?" autocomplete="off">
+      <div class="ac" id="ac-from"></div>
+    </div>
+    <div class="field"><span class="lab">To</span>
+      <input id="to" placeholder="Where yuh headin'?" autocomplete="off">
+      <div class="ac" id="ac-to"></div>
+    </div>
+    <button class="go" id="go">Check de road</button>
+  </div>
+</section>
+
+<section class="result" id="result"></section>
+
+<section class="waze" id="wazewrap">
+  <div class="waze-card">
+    <div class="waze-head"><div><span class="wz">Live community reports</span><span class="sub">Jump into Waze for turn-by-turn — plus live driver reports</span></div><span class="badge">Waze</span></div>
+    <div class="waze-frame"><iframe title="Waze Live Map — Barbados" src="https://embed.waze.com/iframe?zoom=11&lat=13.1939&lon=-59.5432&ct=livemap" loading="lazy"></iframe></div>
+    <a class="waze-cta" id="wazecta" href="#" target="_blank" rel="noopener">Open in Waze<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+  </div>
+</section>
+
+<section class="roundup">
+  <h2 class="disp">'Round de island</h2>
+  <div class="sub">How de main roads runnin' this minute</div>
+  <div id="roundup"></div>
+</section>
+
+<footer>TrafficBB · punderoad.com · check wuh YOUR road like before yuh lef'</footer>
+<canvas id="cardcanvas" width="1080" height="1920"></canvas>
+
+<script>
+const PALETTES=[
+ {bg:"#1E5BD6",fg:"#FBF6EC",accent:"#FFC23C",live:"#FF5A4D",name:"Cobalt"},
+ {bg:"#FF5A4D",fg:"#FBF6EC",accent:"#1E1233",live:"#FFC23C",name:"Coral"},
+ {bg:"#FFC23C",fg:"#1E1233",accent:"#FF5A4D",live:"#1E5BD6",name:"Sun"},
+ {bg:"#0E1B2A",fg:"#FBF6EC",accent:"#33CCAA",live:"#FFC23C",name:"Midnight"},
+ {bg:"#0FA873",fg:"#FBF6EC",accent:"#FFC23C",live:"#FF5A4D",name:"Sea"},
+ {bg:"#5A2A6E",fg:"#FBF6EC",accent:"#FFC23C",live:"#FF7AC0",name:"Plum"},
+];
+let lastTrip=null;
+
+// ---------- autocomplete ----------
+function wire(inputId, acId){
+  const input=document.getElementById(inputId), ac=document.getElementById(acId);
+  let t, chosen=null;
+  input.dataset.placeId="";
+  input.addEventListener("input",()=>{
+    chosen=null; input.dataset.placeId="";
+    clearTimeout(t);
+    const q=input.value.trim();
+    if(q.length<2){ac.classList.remove("show");return;}
+    t=setTimeout(async()=>{
+      try{
+        const r=await fetch("/api/autocomplete?q="+encodeURIComponent(q));
+        const d=await r.json();
+        if(!d.predictions||!d.predictions.length){ac.classList.remove("show");return;}
+        ac.innerHTML=d.predictions.map(p=>`<div class="opt" data-id="${p.id}" data-main="${p.main.replace(/"/g,'&quot;')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><div><b>${p.main}</b><span>${p.secondary}</span></div></div>`).join("");
+        ac.classList.add("show");
+        ac.querySelectorAll(".opt").forEach(o=>o.addEventListener("click",()=>{
+          input.value=o.dataset.main; input.dataset.placeId=o.dataset.id; ac.classList.remove("show");
+        }));
+      }catch(e){ac.classList.remove("show");}
+    },220);
+  });
+  document.addEventListener("click",e=>{if(!input.parentElement.contains(e.target))ac.classList.remove("show");});
+}
+wire("from","ac-from"); wire("to","ac-to");
+
+// ---------- check route ----------
+document.getElementById("go").addEventListener("click",check);
+async function check(){
+  const from=document.getElementById("from"), to=document.getElementById("to");
+  const result=document.getElementById("result");
+  if(!from.dataset.placeId||!to.dataset.placeId){
+    result.className="result show"; result.innerHTML='<div class="err">Pick a spot from de dropdown for both fields, do.</div>';
+    return;
+  }
+  result.className="result show"; result.innerHTML='<div class="loading">Checkin\' de road…</div>';
+  document.getElementById("go").disabled=true;
+  try{
+    const r=await fetch(`/api/route?from=${from.dataset.placeId}&to=${to.dataset.placeId}`);
+    const d=await r.json();
+    if(d.error){throw new Error(d.error);}
+    lastTrip={...d, fromLabel:from.value, toLabel:to.value};
+    renderVerdict(lastTrip);
+    document.getElementById("wazewrap").classList.add("show");
+    document.getElementById("wazecta").href=d.waze;
+  }catch(e){
+    result.innerHTML='<div class="err">Couldn\'t check dat route right now. Try again in a second.</div>';
+  }finally{ document.getElementById("go").disabled=false; }
+}
+
+function renderVerdict(d){
+  const sig=d.state==="flow"?0:d.state==="light"?1:d.state==="slow"?1:2;
+  const result=document.getElementById("result");
+  result.innerHTML=`<div class="verdict ${d.state}">
+    <div class="signal"><i class="${sig===0?'on':''}"></i><i class="${sig===1?'on':''}"></i><i class="${sig===2?'on':''}"></i></div>
+    <div class="v-route">${d.fromLabel} → ${d.toLabel}</div>
+    <div class="v-time disp">${d.liveMin}<span>min</span></div>
+    <div class="v-vs">${d.deltaMin>0?`Normally ${d.typicalMin} min — ${d.deltaMin} min slower`:`Right on time — normally ${d.typicalMin} min`}</div>
+    <div class="quip">${d.quip}</div>
+    <button class="share-btn" id="sharebtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Share dis card</button>
+  </div>`;
+  document.getElementById("sharebtn").addEventListener("click",shareCard);
+}
+
+// ---------- canvas share card (real image) ----------
+function wrapText(ctx,text,x,y,maxW,lh){
+  const words=text.split(" ");let line="",yy=y;
+  for(const w of words){const test=line+w+" ";if(ctx.measureText(test).width>maxW&&line){ctx.fillText(line.trim(),x,yy);line=w+" ";yy+=lh;}else line=test;}
+  ctx.fillText(line.trim(),x,yy);return yy;
+}
+function buildCard(d){
+  const c=document.getElementById("cardcanvas"),g=c.getContext("2d");
+  const p=PALETTES[Math.floor(Math.random()*PALETTES.length)];
+  g.fillStyle=p.bg;g.fillRect(0,0,1080,1920);
+  // deco circle
+  g.globalAlpha=.2;g.fillStyle=p.accent;g.beginPath();g.arc(950,180,260,0,7);g.fill();g.globalAlpha=1;
+  const M=90;
+  // brand
+  g.fillStyle=p.fg;g.font="900 48px 'Archivo Black',sans-serif";g.textBaseline="top";
+  g.fillText("Traffic",M,90);const tw=g.measureText("Traffic").width;
+  g.fillStyle=p.accent;g.fillText("BB",M+tw,90);
+  // live pill
+  g.fillStyle=p.live;roundRect(g,1080-M-150,92,150,52,26);g.fill();
+  g.fillStyle=p.bg;g.font="900 22px 'Archivo Black',sans-serif";g.fillText("● LIVE",1080-M-128,108);
+  // route
+  g.fillStyle=p.fg;g.globalAlpha=.85;g.font="900 30px 'Archivo Black',sans-serif";
+  const route=(d.fromLabel+" → "+d.toLabel).toUpperCase();
+  wrapText(g,route,M,360,900,40);g.globalAlpha=1;
+  // quip — the hero
+  g.fillStyle=p.fg;g.font="900 84px 'Archivo Black',sans-serif";
+  wrapText(g,d.quip.toUpperCase(),M,520,900,90);
+  // time meta
+  g.fillStyle=p.fg;g.font="900 150px 'Archivo Black',sans-serif";g.fillText(d.liveMin,M,1480);
+  const nwm=g.measureText(d.liveMin).width;
+  g.font="900 50px 'Archivo Black',sans-serif";g.fillText("MIN",M+nwm+16,1580);
+  g.globalAlpha=.9;g.font="italic 34px Fraunces,serif";
+  g.fillText(d.deltaMin>0?`normally ${d.typicalMin} min · ${d.deltaMin} slower`:`right on time`,M,1680);g.globalAlpha=1;
+  // footer rule + tag
+  g.strokeStyle=p.fg;g.globalAlpha=.5;g.lineWidth=3;g.beginPath();g.moveTo(M,1770);g.lineTo(1080-M,1770);g.stroke();g.globalAlpha=1;
+  g.fillStyle=p.fg;g.font="900 26px 'Archivo Black',sans-serif";g.fillText("CHECK WUH YOUR ROAD LIKE",M,1800);
+  g.fillStyle=p.accent;g.textAlign="right";g.fillText("punderoad.com",1080-M,1800);g.textAlign="left";
+  return new Promise(res=>c.toBlob(res,"image/png"));
+}
+function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+
+async function shareCard(){
+  if(!lastTrip)return;
+  const caption=`"${lastTrip.quip}"\n\n🚦 ${lastTrip.fromLabel} → ${lastTrip.toLabel}: ${lastTrip.liveMin} min right now (normally ${lastTrip.typicalMin}).\nCheck wuh YOUR road like 👉 `+location.origin;
+  try{
+    const blob=await buildCard(lastTrip);
+    const file=new File([blob],"trafficbb.png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],text:caption});
+      return;
+    }
+    // fallback: download image + open WhatsApp with caption
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="trafficbb.png";a.click();
+    window.open("https://wa.me/?text="+encodeURIComponent(caption),"_blank");
+  }catch(e){
+    window.open("https://wa.me/?text="+encodeURIComponent(caption),"_blank");
+  }
+}
+
+// ---------- island roundup (key corridors) ----------
+const CORRIDORS=[
+  {name:"ABC Highway · south",from:{lat:13.0966,lng:-59.5897},to:{lat:13.1716,lng:-59.5828}},
+  {name:"Spring Garden Highway",from:{lat:13.1012,lng:-59.6212},to:{lat:13.1289,lng:-59.6178}},
+  {name:"Highway 1 · into Holetown",from:{lat:13.1380,lng:-59.6370},to:{lat:13.1880,lng:-59.6420}},
+  {name:"Highway 7 · south coast",from:{lat:13.0700,lng:-59.5800},to:{lat:13.0780,lng:-59.5300}},
+  {name:"Airport Road · GAIA",from:{lat:13.0740,lng:-59.4925},to:{lat:13.0966,lng:-59.5300}},
+];
+async function loadRoundup(){
+  const wrap=document.getElementById("roundup");
+  wrap.innerHTML=CORRIDORS.map(c=>`<div class="row"><span class="pip light"></span><div><div class="rname">${c.name}</div><div class="rstate">checkin'…</div></div><div class="rtime"><b>—</b><span>LIVE</span></div></div>`).join("");
+  CORRIDORS.forEach(async(c,i)=>{
+    try{
+      const r=await fetch(`/api/corridor?flat=${c.from.lat}&flng=${c.from.lng}&tlat=${c.to.lat}&tlng=${c.to.lng}`);
+      const d=await r.json();
+      const row=wrap.children[i];
+      row.querySelector(".pip").className="pip "+d.state;
+      row.querySelector(".rstate").textContent=d.quip;
+      row.querySelector(".rtime b").textContent=d.deltaMin>0?("+"+d.deltaMin):"Clear";
+      row.querySelector(".rtime span").textContent=d.label;
+    }catch(e){}
+  });
+}
+loadRoundup();
+</script>
+</body>
+</html>
